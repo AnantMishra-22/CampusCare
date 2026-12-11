@@ -15,6 +15,8 @@ Open [the student portal](http://127.0.0.1:5173/). The guided form is at `/reque
 
 For a local production preview, run `npm run build` and then `npm run preview`. Open the address printed by Vite. Serve `dist/site` over HTTP with a fallback to `index.html` for client-side routes. Keep the app on `localhost` or a secure HTTPS origin for browser UUID generation.
 
+On Vercel, use the repository root as the project root. `vercel.json` publishes `dist/site` and serves the app for direct links such as `/staff` and `/requests`.
+
 ## Verify
 
 ```sh
