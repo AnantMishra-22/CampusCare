@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowDown, ArrowRight, Check, ChevronRight, ClipboardList, Compass, FlaskConical, HeartHandshake, LockKeyhole, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useDemo } from '../../app/demo'
+import { useAccount } from '../../app/accounts'
 import { EmptyState, prettyDate, StatusBadge } from '../../components/ui'
 import { studentCases } from '../../domain/cases.js'
 import { concerns, departments } from '../../domain/types.js'
@@ -31,7 +32,9 @@ const categories = ['wellbeing', 'academic', 'financial', 'accessibility', 'welf
 
 export function Home() {
   const { snapshot } = useDemo()
-  const recent = studentCases(snapshot.state).slice().reverse().slice(0, 2)
+  const { profile } = useAccount()
+  const signedIn = profile?.role === 'student'
+  const recent = signedIn ? studentCases(snapshot.state).slice().reverse().slice(0, 2) : []
   return <div className="wrap home">
     <section className="hero" aria-labelledby="home-heading">
       <div className="hero-copy">
@@ -79,7 +82,7 @@ export function Home() {
         {recent.length ? recent.map((item) => <Link className="recent-row" key={item.id} to={`/requests/${item.id}`}>
           <div><strong>{concerns[item.concern]}</strong><small>{item.reference} · {prettyDate(item.updatedAt)}</small></div>
           <StatusBadge status={item.status} />
-        </Link>) : <p className="muted">New requests will appear here.</p>}
+        </Link>) : <p className="muted">{signedIn ? 'New requests will appear here.' : 'Sign in to see your requests.'}</p>}
       </section>
     </div>
   </div>

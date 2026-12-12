@@ -13,7 +13,7 @@ type StoragePort = Pick<Storage, 'getItem' | 'setItem'>
 
 export interface DemoRepository {
   snapshot(): DemoSnapshot
-  submit(input: RequestInput): SupportCase
+  submit(input: RequestInput, student?: { id: string; name: string }): SupportCase
   act(id: string, action: StaffAction): void
   withdraw(id: string): void
   reset(): void
@@ -70,8 +70,8 @@ export function createDemoRepository(
 
   return {
     snapshot: () => ({ state: structuredClone(state), persistence }),
-    submit(input) {
-      const result = submitCase(state, input, createContext())
+    submit(input, student) {
+      const result = submitCase(state, input, createContext(), student)
       if (state !== result.state) store(result.state)
       return { ...result.item }
     },

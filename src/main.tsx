@@ -5,6 +5,7 @@ import { App } from './app/App'
 import './styles/base.css'
 import './styles/student.css'
 import './styles/staff.css'
+import './styles/account.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

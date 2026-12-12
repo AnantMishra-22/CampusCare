@@ -3,9 +3,10 @@ import type { FormEvent, ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, Compass, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDemo } from '../../app/demo'
+import { useAccount } from '../../app/accounts'
 import { errorMessage, Modal, Notice, PriorityBadge } from '../../components/ui'
 import { chooseRoute, recommend } from '../../domain/routing.js'
-import { concerns, demoStudent, departments, isOwnKey, urgencies } from '../../domain/types.js'
+import { concerns, departments, isOwnKey, urgencies } from '../../domain/types.js'
 import type { Concern, RequestInput, Urgency } from '../../domain/types.js'
 import { concernDetails } from './content'
 import { UrgentHelp } from './UrgentHelp'
@@ -50,6 +51,7 @@ export function RequestWizard() {
   const previousScreen = useRef(activeScreen)
   const inFlight = useRef(false)
   const { submit } = useDemo()
+  const { profile } = useAccount()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -204,7 +206,7 @@ export function RequestWizard() {
           </>}
           {step === 4 && route && draft.concern && draft.urgency && <>
             <dl className="review-list">
-              <div><dt>Demo student</dt><dd>{demoStudent.name}</dd></div>
+              <div><dt>Demo student</dt><dd>{profile?.displayName}</dd></div>
               <div><dt>Main concern</dt><dd>{concerns[draft.concern]} <button type="button" className="text-link" onClick={() => go(0)} aria-label="Edit concern">Edit</button></dd></div>
               {draft.secondaryConcern && <div><dt>Secondary concern</dt><dd>{concerns[draft.secondaryConcern]}</dd></div>}
               <div><dt>Urgency</dt><dd>{urgencies[draft.urgency]} <button type="button" className="text-link" onClick={() => go(1)} aria-label="Edit urgency">Edit</button></dd></div>

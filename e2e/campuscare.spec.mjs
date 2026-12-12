@@ -11,6 +11,12 @@ async function next(page) {
   await page.getByRole('button', { name: 'Next', exact: true }).click()
 }
 
+async function signIn(page) {
+  await page.getByRole('button', { name: 'Use demo credentials' }).click()
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page).not.toHaveURL(/\/login/)
+}
+
 test('student submission, staff handoff and student activity update', async ({ page }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -18,6 +24,7 @@ test('student submission, staff handoff and student activity update', async ({ p
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('You don’t have to figure it out alone.')
   await capture(page, '01-student-home')
   await page.getByRole('link', { name: 'Find the right support' }).click()
+  await signIn(page)
   await next(page)
   await expect(page.getByRole('alert')).toContainText('Choose your main concern')
   await page.getByRole('radio', { name: /Emotional wellbeing/ }).check()
@@ -45,6 +52,7 @@ test('student submission, staff handoff and student activity update', async ({ p
   await page.getByRole('link', { name: 'Track request' }).click()
   const studentPath = new URL(page.url()).pathname
   await page.getByRole('link', { name: 'Staff demo' }).click()
+  await signIn(page)
   await page.getByRole('searchbox', { name: 'Search cases' }).fill(reference)
   await expect(page.getByRole('row')).toHaveCount(2)
   await page.getByRole('link', { name: reference }).click()
@@ -59,6 +67,7 @@ test('student submission, staff handoff and student activity update', async ({ p
   await page.getByRole('button', { name: 'Save internal note' }).click()
   await expect(page.getByText('Fictional staff-only note.')).toBeVisible()
   await page.goto(studentPath)
+  await signIn(page)
   await expect(page.getByText('Acknowledged', { exact: true })).toBeVisible()
   await expect(page.getByText('We’ll review your preferred next steps.')).toBeVisible()
   await expect(page.getByText('Fictional staff-only note.')).toHaveCount(0)
@@ -70,6 +79,7 @@ test('student submission, staff handoff and student activity update', async ({ p
 
 test('urgent danger exits the wizard without a ticket, and the concern survives returning', async ({ page }) => {
   await page.goto('/request/new?concern=academic')
+  await signIn(page)
   await next(page)
   await page.getByRole('radio', { name: /immediate danger/ }).click()
   await expect(page.getByRole('heading', { name: 'Get immediate help' })).toBeFocused()
@@ -85,6 +95,7 @@ test('urgent danger exits the wizard without a ticket, and the concern survives 
 
 test('staff can filter, reassign, resolve and reset the shared demo', async ({ page }) => {
   await page.goto('/staff')
+  await signIn(page)
   await page.getByRole('combobox', { name: 'Department', exact: true }).selectOption('advising')
   await expect(page.getByRole('row')).toHaveCount(2)
   await page.getByRole('searchbox', { name: 'Search cases' }).fill('no such case')
@@ -115,7 +126,8 @@ test('staff can filter, reassign, resolve and reset the shared demo', async ({ p
 })
 
 test('unavailable cases and corrupt browser storage recover cleanly', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/login')
+  await signIn(page)
   await page.evaluate(() => localStorage.setItem('campuscare.demo', '{broken'))
   await page.goto('/requests/00000000-0000-4000-8000-000000000006')
   await expect(page.getByRole('heading', { name: 'Request unavailable' })).toBeVisible()
@@ -125,6 +137,8 @@ test('unavailable cases and corrupt browser storage recover cleanly', async ({ p
 })
 
 test('keyboard entry and focus work in the guided flow', async ({ page }) => {
+  await page.goto('/login')
+  await signIn(page)
   await page.goto('/request/new')
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
@@ -140,7 +154,8 @@ test('keyboard entry and focus work in the guided flow', async ({ page }) => {
 })
 
 test('notifications and theme preferences persist locally', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/login')
+  await signIn(page)
   await page.getByRole('button', { name: /Notifications.*unread/ }).click()
   await expect(page.getByRole('dialog').getByText('We can help you make a study plan', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: 'Mark all as read' }).click()
@@ -154,7 +169,8 @@ test('notifications and theme preferences persist locally', async ({ page }) => 
 })
 
 test('key text and status colours meet AA contrast in both themes', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/login')
+  await signIn(page)
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await page.getByRole('button', { name: 'Dark theme' }).click()
     for (const selector of ['.student-nav > a.active', '.urgent-link', '.hero p', '.hero .button-light', '.category-copy span', '.status-in_progress']) {
@@ -179,12 +195,54 @@ test('key text and status colours meet AA contrast in both themes', async ({ pag
   }
 })
 
+test('student and staff sign-in protect role routes and keep separate editable profiles', async ({ page }) => {
+  await page.goto('/profile')
+  await expect(page.getByRole('heading', { name: 'Student sign-in' })).toBeVisible()
+  await page.getByRole('button', { name: 'Use demo credentials' }).click()
+  await page.getByLabel('Password').fill('incorrect')
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Email or password')
+  await signIn(page)
+  await expect(page.getByRole('heading', { name: 'My profile' })).toBeVisible()
+  await page.getByRole('button', { name: 'Edit profile' }).click()
+  await page.getByLabel('Display name').fill('Ananya Demo')
+  await page.getByLabel(/Programme/).fill('Information Technology')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Profile updated.')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('dd').getByText('Ananya Demo')).toBeVisible()
+  await expect(page.getByText('Information Technology')).toBeVisible()
+
+  await page.goto('/staff/profile')
+  await expect(page.getByRole('heading', { name: 'Staff sign-in' })).toBeVisible()
+  await expect(page.getByText('Information Technology')).toHaveCount(0)
+  await signIn(page)
+  await page.getByRole('button', { name: 'Edit profile' }).click()
+  await page.getByLabel('Display name').fill('Meera Demo')
+  await page.getByLabel(/Job title/).fill('Demo Adviser')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await page.reload()
+  await expect(page.locator('dd').getByText('Meera Demo')).toBeVisible()
+  await expect(page.getByText('Demo Adviser')).toBeVisible()
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.goto('/staff')
+  await expect(page.getByRole('heading', { name: 'Staff sign-in' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Case queue' })).toHaveCount(0)
+  await page.goto('/urgent-help')
+  await expect(page.getByRole('heading', { name: 'Get immediate help' })).toBeVisible()
+  await page.goto('/profile')
+  await signIn(page)
+  await expect(page.locator('dd').getByText('Ananya Demo')).toBeVisible()
+  await expect(page.getByText('Demo Adviser')).toHaveCount(0)
+})
+
 for (const [width, height] of [[360, 800], [390, 844], [768, 1024], [1280, 720], [1440, 900]]) {
   test(`student and staff routes fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    const routes = ['/', '/request/new', '/requests', '/support', '/urgent-help', '/staff', '/staff/cases/00000000-0000-4000-8000-000000000001']
+    const routes = ['/login', '/', '/request/new', '/requests', '/profile', '/support', '/urgent-help', '/login?role=staff', '/staff', '/staff/profile', '/staff/cases/00000000-0000-4000-8000-000000000001']
     for (const path of routes) {
       await page.goto(path)
+      if (!path.startsWith('/login') && new URL(page.url()).pathname === '/login') await signIn(page)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       const scrollWidth = await page.locator('html').evaluate((element) => element.scrollWidth)
       expect(scrollWidth, path).toBeLessThanOrEqual(width)

@@ -11,10 +11,12 @@
 
 The Vite app uses React and React Router. The demo provider exposes one repository and refreshes the UI from its snapshot after mutations. Student tracking uses `studentCases` and `studentCaseDetail` to select records and timeline events for the current synthetic student. The intended workflow is single-tab. Simultaneous writes across tabs are outside this implementation.
 
+The two demo accounts use a tab-scoped session and separate profile records in localStorage. Sign-in selects one active role. Route guards and app-level case actions check that role. Profile edits can change presentation fields only and keep the role and demo account identity fixed.
+
 The request wizard keeps a stable submission token per draft. Selecting immediate danger opens the same guidance available from the portal link and bypasses all remaining form steps. India’s national emergency number, 112, was verified on 11 December 2026. [Government of India Ministry of Home Affairs, Emergency Response Support System](https://www.mha.gov.in/emergency-response-support-system-erss)
 
 CampusCare uses local, fictional data. It cannot dispatch help or monitor messages. The student directory and appointment preference are demo features. Appointment preferences record a requested time without booking a slot.
 
 ## Production limitations
 
-The browser stores all synthetic cases and events for the demo role switch. Anyone with access to the browser can inspect that storage. A production deployment requires authenticated sessions, authorization by record and department, transactional writes, durable audit history and an agreed retention and privacy policy.
+The browser stores all synthetic cases and events for the two demo accounts. Anyone with access to the browser can inspect that storage. A production deployment requires authenticated sessions, authorization by record and department, transactional writes, durable audit history and an agreed retention and privacy policy.

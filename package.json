@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.app.json",
     "lint": "eslint src tests e2e",
     "build": "npm run typecheck && vite build",
-    "test": "tsc && node --test tests/routing.test.mjs tests/workflow.test.mjs",
+    "test": "tsc && node --test tests/routing.test.mjs tests/workflow.test.mjs tests/accounts.test.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

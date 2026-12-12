@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { CircleAlert, FlaskConical, PanelsTopLeft, UserRound } from 'lucide-react'
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { DemoProvider, useDemo } from './demo'
+import { AccountProvider, useAccount } from './accounts'
 import { ThemeProvider, ThemeToggle } from './preferences'
 import { Brand, EmptyState, Notice } from '../components/ui'
 import { Home, SupportDirectory } from '../features/student/Home'
@@ -10,6 +11,7 @@ import { UrgentHelp } from '../features/student/UrgentHelp'
 import { RequestDetail, RequestList } from '../features/student/Requests'
 import { Notifications } from '../features/student/Notifications'
 import { StaffCase, StaffQueue, StaffShell } from '../features/staff/Staff'
+import { LoginPage, ProfilePage, RequireRole } from '../features/account/AccountPages'
 
 export function PersistenceNotice() {
   const { snapshot: { persistence } } = useDemo()
@@ -22,6 +24,8 @@ export function PersistenceNotice() {
 }
 
 function StudentShell() {
+  const { profile } = useAccount()
+  const student = profile?.role === 'student' ? profile : undefined
   return <div className="student-shell">
     <header className="site-header">
       <div className="site-header-inner wrap">
@@ -30,7 +34,9 @@ function StudentShell() {
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/requests">My requests</NavLink>
           <NavLink to="/support">Support directory</NavLink>
-          <Notifications />
+          {student && <Notifications />}
+          {student ? <NavLink className="student-account-link" to="/profile" aria-label="My profile"><span className="profile-nav-prefix">My&nbsp;</span>Profile</NavLink>
+            : <Link className="student-account-link" to="/login?role=student">Sign in</Link>}
         </nav>
         <div className="header-actions">
           <NavLink to="/urgent-help" className="urgent-link"><CircleAlert size={17} /> <span>Urgent help</span></NavLink>
@@ -46,7 +52,7 @@ function StudentShell() {
       <div className="wrap footer-content">
         <div><Brand /><p>Independent student innovation prototype.</p></div>
         <div className="footer-meta"><span><FlaskConical size={16} /> Demo mode · Fictional data only</span>
-          <span><UserRound size={16} /> Student demo · Ananya Rao</span><ThemeToggle /></div>
+          {student && <span><UserRound size={16} /> {student.displayName}</span>}<ThemeToggle /></div>
       </div>
     </footer>
   </div>
@@ -67,26 +73,33 @@ function RouteFocus() {
 }
 
 export function App() {
-  return <ThemeProvider><DemoProvider>
+  return <ThemeProvider><AccountProvider><DemoProvider>
     <a href="#main-content" className="skip-link">Skip to content</a>
     <RouteFocus />
     <Routes>
       <Route element={<StudentShell />}>
         <Route index element={<Home />} />
-        <Route path="/request/new" element={<RequestWizard />} />
-        <Route path="/requests" element={<RequestList />} />
-        <Route path="/requests/:id/confirmation" element={<RequestDetail confirmation />} />
-        <Route path="/requests/:id" element={<RequestDetail />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<RequireRole role="student" />}>
+          <Route path="/request/new" element={<RequestWizard />} />
+          <Route path="/requests" element={<RequestList />} />
+          <Route path="/requests/:id/confirmation" element={<RequestDetail confirmation />} />
+          <Route path="/requests/:id" element={<RequestDetail />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
         <Route path="/support" element={<SupportDirectory />} />
         <Route path="/urgent-help" element={<UrgentHelp />} />
         <Route path="*" element={<div className="wrap page">
           <h1>Page unavailable</h1><EmptyState title="This page could not be found"><Link className="button button-primary" to="/">Go to student home</Link></EmptyState>
         </div>} />
       </Route>
-      <Route element={<StaffShell />}>
-        <Route path="/staff" element={<StaffQueue />} />
-        <Route path="/staff/cases/:id" element={<StaffCase />} />
+      <Route element={<RequireRole role="staff" />}>
+        <Route element={<StaffShell />}>
+          <Route path="/staff" element={<StaffQueue />} />
+          <Route path="/staff/cases/:id" element={<StaffCase />} />
+          <Route path="/staff/profile" element={<ProfilePage />} />
+        </Route>
       </Route>
     </Routes>
-  </DemoProvider></ThemeProvider>
+  </DemoProvider></AccountProvider></ThemeProvider>
 }

@@ -2,6 +2,8 @@
 
 Run this walkthrough in a single tab. Launch the site and reset the demo before rehearsing.
 
+At each role’s sign-in screen, select **Use demo credentials**, then **Sign in**. Switch back to the student account after posting a staff update. Both roles can open **My profile** to edit their own fictional account details.
+
 | Speaker | Time | What to cover |
 | --- | --- | --- |
 | 1 | 0:00–2:00 | Introduce the challenge scenario and Ananya, who needs help finding the right department. Attribute the referral and wait figures to the hypothetical scenario. |

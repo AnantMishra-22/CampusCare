@@ -13,7 +13,7 @@
 .staff-account { display: flex; gap: 8px; align-items: center; padding: 5px 7px 9px; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #dfefe8; color: var(--primary); font-weight: 700; font-size: .78rem; flex: 0 0 auto; }
 .staff-account strong, .staff-account small { display: block; }
-.staff-account strong { font-size: .86rem; }
+.staff-account strong { font-size: .86rem; overflow-wrap: anywhere; }
 .staff-account small { color: var(--muted); font-size: .74rem; }
 .staff-header { background: var(--surface); min-height: 72px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-inline: clamp(15px, 3vw, 38px); }
 .staff-header > span:first-child { display: inline-flex; align-items: center; gap: 8px; font-weight: 670; color: var(--muted); font-size: .9rem; }

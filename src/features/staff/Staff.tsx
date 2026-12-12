@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowDownUp, ArrowRight, BriefcaseBusiness, Check, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Clock3, FlaskConical, Inbox, LogOut, RotateCcw, Search, Settings2 } from 'lucide-react'
+import { ArrowDownUp, ArrowRight, BriefcaseBusiness, Check, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Clock3, FlaskConical, Inbox, RotateCcw, Search, Settings2, UserRound } from 'lucide-react'
 import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router-dom'
 import { useDemo } from '../../app/demo'
+import { useAccount } from '../../app/accounts'
 import { ThemeToggle } from '../../app/preferences'
 import { Timeline } from '../../components/Timeline'
 import { BackLink, Brand, EmptyState, errorMessage, Modal, Notice, prettyDate, PriorityBadge, StatusBadge } from '../../components/ui'
@@ -14,6 +15,7 @@ import type { DepartmentId, StaffAction, SupportCase } from '../../domain/types.
 
 export function StaffShell() {
   const { snapshot, reset } = useDemo()
+  const { profile } = useAccount()
   const [resetOpen, setResetOpen] = useState(false)
   const [resetMessage, setResetMessage] = useState('')
   const navigate = useNavigate()
@@ -21,7 +23,8 @@ export function StaffShell() {
     <aside className="staff-sidebar">
       <Brand />
       <nav aria-label="Staff navigation" className="staff-nav">
-        <NavLink to="/staff"><Inbox size={19} /> <span>Case queue</span></NavLink>
+        <NavLink to="/staff" end><Inbox size={19} /> <span>Case queue</span></NavLink>
+        <NavLink to="/staff/profile"><UserRound size={18} /> <span>My profile</span></NavLink>
         <div className="staff-utilities">
           <details>
             <summary><Settings2 size={18} /> <span>Demo utilities</span><ChevronRight className="details-chevron" size={15} /></summary>
@@ -29,8 +32,9 @@ export function StaffShell() {
           </details>
         </div>
       </nav>
-      <div className="staff-sidebar-bottom"><div className="staff-account"><span className="avatar">MI</span><div><strong>{demoStaff.name}</strong><small>Demo support staff</small></div></div>
-        <Link to="/" className="student-switch"><LogOut size={16} /> Student portal</Link></div>
+      <div className="staff-sidebar-bottom"><div className="staff-account"><span className="avatar" aria-hidden="true">{profile?.displayName.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toUpperCase()}</span>
+        <div><strong>{profile?.displayName}</strong><small>Demo support staff</small></div></div>
+        <Link to="/" className="student-switch"><ArrowRight size={16} /> Student portal</Link></div>
     </aside>
     <div className="staff-body">
       <header className="staff-header"><span><BriefcaseBusiness size={18} /> Staff workspace</span>
@@ -45,7 +49,7 @@ export function StaffShell() {
       </main>
     </div>
     {resetOpen && <Modal title="Reset demo data?" onClose={() => setResetOpen(false)}>
-      <p>This removes requests and changes made in this demo and restores the five original fictional cases.</p>
+      <p>This removes new requests and case updates, then restores the five original fictional cases.</p>
       <div className="modal-actions"><button type="button" className="button button-outline" onClick={() => setResetOpen(false)}>Keep current data</button>
         <button type="button" className="button button-danger" onClick={() => {
           reset()
@@ -174,6 +178,7 @@ function CaseActionDialog({ action, item, onClose, onSave }: {
 export function StaffCase() {
   const { id } = useParams()
   const { snapshot, act } = useDemo()
+  const { displayNameFor } = useAccount()
   const [dialog, setDialog] = useState<DialogAction | null>(null)
   const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; message: string }>()
   const item = snapshot.state.cases.find((candidate) => candidate.id === id)
@@ -221,7 +226,7 @@ export function StaffCase() {
         <h2>Assignment and actions</h2>
         <dl className="summary-list">
           <div><dt>Support team</dt><dd>{departments[item.departmentId].name}</dd></div>
-          <div><dt>Assignee</dt><dd>{item.assigneeId === demoStaff.id ? demoStaff.name : 'Unassigned'}</dd></div>
+          <div><dt>Assignee</dt><dd>{item.assigneeId ? displayNameFor(item.assigneeId) ?? demoStaff.name : 'Unassigned'}</dd></div>
           <div><dt>Created</dt><dd>{prettyDate(item.createdAt, true)}</dd></div>
           <div><dt>Last updated</dt><dd>{prettyDate(item.updatedAt, true)}</dd></div>
         </dl>

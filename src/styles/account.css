@@ -1,0 +1,21 @@
+.account-page { max-width: 550px; }
+.account-panel { padding: clamp(20px, 5vw, 36px); }
+.account-heading { margin-bottom: 21px; }
+.account-heading .feature-icon { margin-bottom: 13px; }
+.account-heading h1 { font-size: clamp(1.95rem, 4vw, 2.58rem); }
+.account-heading p { color: var(--muted); margin-top: 7px; }
+.account-form .notice, .account-panel > .notice { margin-bottom: 14px; }
+.account-form .action-row, .account-form .help-text, .profile-actions { margin-top: 15px; }
+.login-submit { margin-top: 16px; width: 100%; }
+.account-panel .segmented > * { padding: 8px 13px; min-height: 40px; border: 1px solid transparent; border-radius: 8px; font-size: .9rem; }
+.account-panel .segmented [aria-current="page"] { border-color: var(--line-strong); color: var(--primary); background: var(--tint); font-weight: 670; }
+.account-help { display: flex; gap: 10px; align-items: flex-start; background: var(--tint); border-radius: 10px; padding: 13px; margin-top: 19px; }
+.account-help > svg { margin-top: 3px; color: var(--primary); }
+.account-help p { color: var(--muted); font-size: .87rem; }
+.staff-profile-page { margin: 9px auto 0; }
+.student-account-link { white-space: nowrap; }
+
+@media (max-width: 540px) {
+  .student-nav { flex-wrap: wrap; }
+  .profile-nav-prefix { display: none; }
+}

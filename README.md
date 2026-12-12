@@ -11,7 +11,9 @@ npm ci
 npm run dev
 ```
 
-Open [the student portal](http://127.0.0.1:5173/). The guided form is at `/request/new`, tracking is at `/requests`, and the staff workspace is at `/staff`. Open **Staff demo** to review Ananya’s cases. To reset, choose **Demo utilities → Reset demo data** and confirm.
+Open [the student portal](http://127.0.0.1:5173/). The guided form is at `/request/new`, tracking is at `/requests`, and the staff workspace is at `/staff`.
+
+Open **Sign in** for the student account or **Staff demo** for the staff account. Select **Use demo credentials**, then **Sign in**. Each account can view its profile, edit the display name and programme or job title, and sign out from **My profile**. To reset demo cases as staff, choose **Demo utilities → Reset demo data** and confirm.
 
 For a local production preview, run `npm run build` and then `npm run preview`. Open the address printed by Vite. Serve `dist/site` over HTTP with a fallback to `index.html` for client-side routes. Keep the app on `localhost` or a secure HTTPS origin for browser UUID generation.
 
@@ -32,6 +34,6 @@ Package and Playwright browser installation need network access. The build, demo
 
 ## Demo data
 
-The browser repository uses the `campuscare.demo` localStorage key and falls back to in-memory state if browser storage is unavailable. A reset restores five deterministic seed cases. Run the walkthrough in one tab. Reloads preserve cases, and simultaneous writes across tabs are outside the demo’s scope. Demo roles have access to the same browser storage and provide no security boundary.
+The browser repository uses the `campuscare.demo` localStorage key and falls back to in-memory state if browser storage is unavailable. A case reset restores five deterministic seed cases. The active role lasts for the tab session and profile edits persist in localStorage. Reloads preserve cases, and simultaneous writes across tabs are outside the demo’s scope. The fictional sign-in and role checks run entirely in the browser.
 
 See the [architecture notes](docs/ARCHITECTURE.md), [presentation walkthrough](docs/DEMO_SCRIPT.md), [implementation report](docs/IMPLEMENTATION_REPORT.md) and [conceptual ServiceNow mapping](docs/SERVICENOW_MAPPING.md).
